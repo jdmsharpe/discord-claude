@@ -18,7 +18,7 @@ A Discord bot for Anthropic's Claude API, built on Pycord 2.0. It provides multi
 
 ## Features
 
-- **Chat:** Multi-turn conversations with Claude Fable 5.2 / 5.1 / 5, Opus 5.5 / 5 / 4.8 / 4.7 / 4.6 / 4.5, Sonnet 5.5 / 5 / 4.6 / 4.5 and Haiku 5.5 / 4.5. Messages you send in the channel continue the conversation.
+- **Chat:** Multi-turn conversations with Claude Fable 5.2 / 5.1 / 5, Opus 5.5 / 5 / 4.8 / 4.7 / 4.6 / 4.5, Sonnet 5.5 / 5 / 4.6 and Haiku 5.5 / 4.5. Messages you send in the channel continue the conversation.
 - **Attachments:** Images (JPEG, PNG, GIF, WEBP), PDFs, and text or code files.
 - **Reasoning:** Claude's summarized reasoning appears in a spoiler, or progress lines appear while tools run (`thinking_display`).
 - **Built-in tools:** Web search, web fetch, code execution and memory.
@@ -45,7 +45,7 @@ Start a conversation with Claude.
 - **`thinking_budget`:** Thinking token budget for older models that use one.
 - **`thinking_display`:** `summarized` (default) shows Claude's reasoning in a spoiler. `updates` (Fable 5.2 / 5.1 / 5, Opus 5.5, Sonnet 5.5) shows short progress lines while tools run instead.
 - **`web_search` / `web_fetch` / `code_execution` / `memory`:** Enable built-in tools (default: off).
-- **`advisor`:** Enable the advisor beta. The bot picks an advisor model the chosen model accepts; Opus 4.5 and Sonnet 4.5 can't use it.
+- **`advisor`:** Enable the advisor beta. The bot picks an advisor model the chosen model accepts; Opus 4.5 can't use it.
 - **`mcp`:** Comma-separated MCP preset names, active for the whole conversation (see [MCP Setup](#mcp-setup)).
 - **`tool_choice`:** `auto` or `none` for enabled tools.
 
