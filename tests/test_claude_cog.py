@@ -294,14 +294,33 @@ def test_tool_choice_set():
 
 
 def test_thinking_display_choice_set():
-    """`summarized` is the bot's default; `updates` is the Fable 5 / 5.1 and Opus 5.5
-    progress-line mode."""
+    """`summarized` is the bot's default; `updates` is the progress-line mode of the
+    Fable models and Opus / Sonnet 5.5."""
     values = [choice.value for choice in THINKING_DISPLAY_CHOICES]
     assert values == ["summarized", "updates"]
     from discord_claude.cogs.claude.cog import ClaudeCog
 
     assert inspect.signature(ClaudeCog.chat.callback).parameters["thinking_display"].default == (
         "summarized"
+    )
+
+
+def test_updates_choice_label_names_every_updates_model_family():
+    """The `updates` label names "Fable" without versions plus Opus 5.5 and Sonnet 5.5,
+    and `THINKING_DISPLAY_UPDATES_MODELS` holds those models and no others. The label
+    stays within Discord's 100-character choice-name limit."""
+    from discord_claude.util import THINKING_DISPLAY_UPDATES_MODELS
+
+    label = next(choice.name for choice in THINKING_DISPLAY_CHOICES if choice.value == "updates")
+    assert label == (
+        "Progress updates (Fable, Opus/Sonnet 5.5: status lines between tool calls, "
+        "reasoning hidden)"
+    )
+    assert len(label) <= 100
+    fable_models = {m for m in THINKING_DISPLAY_UPDATES_MODELS if m.startswith("claude-fable-")}
+    assert "claude-fable-5-2" in fable_models
+    assert (
+        fable_models | {"claude-opus-5-5", "claude-sonnet-5-5"} == THINKING_DISPLAY_UPDATES_MODELS
     )
 
 

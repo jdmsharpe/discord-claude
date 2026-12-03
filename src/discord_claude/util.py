@@ -40,7 +40,7 @@ ADVISOR_MAX_USES = 3
 # an Opus 5.5 executor, claude-sonnet-5-5 for a Sonnet 5.5 executor. New advisors
 # are appended to the existing tuples so no default changes. claude-mythos-5 /
 # claude-mythos-5-1 / claude-mythos-5-2 are access-gated, so they are
-# omitted; claude-sonnet-4-5 and claude-opus-4-5 are not executors.
+# omitted; claude-opus-4-5 is not an executor.
 ADVISOR_MODEL_COMPATIBILITY: dict[str, tuple[str, ...]] = {
     "claude-fable-5-2": ("claude-fable-5-2",),
     "claude-haiku-4-5": (
@@ -250,9 +250,9 @@ PER_MESSAGE_EFFORT_MODELS = frozenset(
 # sending anything else returns a 400.
 EFFORT_LEVELS: tuple[str, ...] = ("low", "medium", "high", "xhigh", "max")
 
-# Models that accept the effort parameter at all. claude-sonnet-4-5 and
-# claude-haiku-4-5 reject it outright ("This model does not support the
-# effort parameter"), so they stay out of this set.
+# Models that accept the effort parameter at all. claude-haiku-4-5 rejects it
+# outright ("This model does not support the effort parameter"), so it stays
+# out of this set.
 EFFORT_MODELS = frozenset(
     {
         "claude-fable-5-2",
@@ -329,8 +329,8 @@ ADAPTIVE_ONLY_THINKING_MODELS = {
 }
 
 # Models that support server-side compaction (beta compact-2026-01-12 with the
-# compact_20260112 edit). Every other selectable model (Opus 4.5, Sonnet 4.5,
-# Haiku 4.5) takes the manual path bounded by manual_compaction_trigger.
+# compact_20260112 edit). Every other selectable model (Opus 4.5, Haiku 4.5)
+# takes the manual path bounded by manual_compaction_trigger.
 COMPACTION_MODELS = {
     "claude-fable-5-2",
     "claude-fable-5-1",
@@ -389,7 +389,7 @@ def manual_compaction_trigger(context_window: int) -> float:
     Manual compaction hands the *entire* message list to
     COMPACTION_SUMMARY_MODEL, so the trigger has to stay inside that
     summarizer's window rather than the chat model's. Today's manual-path
-    models (Opus 4.5, Sonnet 4.5, Haiku 4.5) have 200k windows and the
+    models (Opus 4.5, Haiku 4.5) have 200k windows and the
     summarizer (Haiku 5.5) has 1M, so the bound is currently a no-op; it stays
     so a manual-path model with a larger window than the summarizer cannot
     hand it a payload it rejects with a 400. The summarizer's tokenizer counts
@@ -404,7 +404,6 @@ def manual_compaction_trigger(context_window: int) -> float:
 # Models that support manual extended thinking (type: "enabled" with budget_tokens)
 EXTENDED_THINKING_MODELS = {
     "claude-opus-4-5",
-    "claude-sonnet-4-5",
     "claude-haiku-4-5",
 }
 

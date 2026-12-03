@@ -468,7 +468,7 @@ class TestModelCapabilitySets:
         assert "claude-opus-5" in COMPACTION_MODELS
 
         manual_path = {choice.value for choice in CHAT_MODEL_CHOICES} - COMPACTION_MODELS
-        assert manual_path == {"claude-opus-4-5", "claude-sonnet-4-5", "claude-haiku-4-5"}
+        assert manual_path == {"claude-opus-4-5", "claude-haiku-4-5"}
         summary_window = bundled["models"][COMPACTION_SUMMARY_MODEL]["context_window"]
         for model_id in manual_path:
             assert bundled["models"][model_id]["context_window"] <= summary_window, model_id
@@ -486,7 +486,7 @@ class TestModelCapabilitySets:
         claude-sonnet-5-5. New advisors are appended, so adding claude-sonnet-5-5 and
         claude-haiku-5-5 changed no tuple's first entry. claude-mythos-5 /
         claude-mythos-5-1 are in the docs table but not publicly callable;
-        claude-sonnet-4-5 and claude-opus-4-5 are not executors.
+        claude-opus-4-5 is not an executor.
         """
         assert ADVISOR_MODEL_COMPATIBILITY == {
             "claude-fable-5-2": ("claude-fable-5-2",),
@@ -628,8 +628,7 @@ class TestModelCapabilitySets:
 
         Only Opus 5 / Fable 5 executors fall through to claude-opus-5, the Opus 5.5
         executor to claude-opus-5-5 and the Sonnet 5.5 executor to claude-sonnet-5-5;
-        models outside the table (Sonnet 4.5, Opus 4.5) get
-        no advisor at all.
+        a model outside the table (Opus 4.5) gets no advisor at all.
         """
         for executor in (
             "claude-haiku-4-5",
@@ -646,8 +645,7 @@ class TestModelCapabilitySets:
         assert get_default_advisor_model("claude-opus-5-5") == "claude-opus-5-5"
         assert get_default_advisor_model("claude-sonnet-5-5") == "claude-sonnet-5-5"
         assert get_default_advisor_model("claude-fable-5-1") == "claude-fable-5-1"
-        for executor in ("claude-sonnet-4-5", "claude-opus-4-5"):
-            assert get_default_advisor_model(executor) is None, executor
+        assert get_default_advisor_model("claude-opus-4-5") is None
 
     def test_opus_5_capability_membership(self):
         """Opus 5 is adaptive-thinking-only and sampling-locked.
@@ -744,6 +742,30 @@ class TestModelCapabilitySets:
         """Opus 4.1 shut down 2026-08-05; its thinking config is dead once unselectable."""
         assert "claude-opus-4-1" not in EXTENDED_THINKING_MODELS
 
+    def test_retired_sonnet_4_5_is_not_selectable_but_keeps_its_price(self):
+        """Sonnet 4.5 retired 2026-11-30 (the API returns 404). It leaves the menu, every
+        `*_MODELS` set in `util.py` and the advisor and refusal-fallback tables; its
+        pricing row stays for historical cost."""
+        from discord_claude.cogs.claude.command_options import CHAT_MODEL_CHOICES
+
+        model = "claude-sonnet-4-5"
+        assert model not in {choice.value for choice in CHAT_MODEL_CHOICES}
+        model_sets = {
+            name: value
+            for name, value in vars(discord_claude.util).items()
+            if name.endswith("_MODELS") and isinstance(value, (set, frozenset))
+        }
+        assert {"EXTENDED_THINKING_MODELS", "EFFORT_MODELS", "FAST_MODELS"} <= set(model_sets)
+        for name, model_set in model_sets.items():
+            assert model not in model_set, name
+        assert model not in ADVISOR_MODEL_COMPATIBILITY
+        for advisors in ADVISOR_MODEL_COMPATIBILITY.values():
+            assert model not in advisors
+        assert model not in REFUSAL_FALLBACK_TARGETS
+        assert model not in REFUSAL_FALLBACK_TARGETS.values()
+        assert MODEL_CONTEXT_WINDOWS[model] == 200_000
+        assert calculate_cost(model, 1_000_000, 1_000_000) == pytest.approx(18.0)
+
     def test_refusal_fallback_models_are_the_classifier_models(self):
         """Anthropic's refusals page names Fable 5 and Opus 5 as the models with safety
         classifiers, and the Fable 5.1, Opus 5.5 and Sonnet 5.5 model pages add those
@@ -768,7 +790,7 @@ class TestModelCapabilitySets:
     def test_effort_model_sets_membership(self):
         """Pins the per-model effort gate (live-probed 2026-08-28).
 
-        Sonnet 4.5 / Haiku 4.5 reject the parameter, Opus 4.5 stops at high,
+        Haiku 4.5 rejects the parameter, Opus 4.5 stops at high,
         the 4.6 pair adds max but not xhigh, everything newer takes all five.
         """
         assert {
@@ -800,7 +822,6 @@ class TestModelCapabilitySets:
         } == XHIGH_EFFORT_MODELS
         assert XHIGH_EFFORT_MODELS | {"claude-opus-4-6", "claude-sonnet-4-6"} == MAX_EFFORT_MODELS
         assert XHIGH_EFFORT_MODELS <= MAX_EFFORT_MODELS <= EFFORT_MODELS
-        assert "claude-sonnet-4-5" not in EFFORT_MODELS
         assert "claude-haiku-4-5" not in EFFORT_MODELS
 
     def test_every_chat_model_choice_has_an_effort_classification(self):
@@ -824,7 +845,6 @@ class TestModelCapabilitySets:
             "claude-opus-4-6": {"low", "medium", "high", "max"},
             "claude-sonnet-4-6": {"low", "medium", "high", "max"},
             "claude-opus-4-5": {"low", "medium", "high"},
-            "claude-sonnet-4-5": set(),
             "claude-haiku-5-5": {"low", "medium", "high", "xhigh", "max"},
             "claude-haiku-4-5": set(),
         }

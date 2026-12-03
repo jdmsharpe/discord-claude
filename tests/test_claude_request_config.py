@@ -111,21 +111,7 @@ class TestToolChoiceSupport:
         error = ClaudeCog._validate_request_configuration(params)
 
         assert error is not None
-        assert "Advisor is not supported" in error
-
-    def test_validate_request_configuration_rejects_sonnet_4_5_advisor_executor(self):
-        from discord_claude.cogs.claude.cog import ClaudeCog
-        from discord_claude.util import ChatCompletionParameters
-
-        params = ChatCompletionParameters(
-            model="claude-sonnet-4-5",
-            advisor_model="claude-opus-4-8",
-        )
-
-        error = ClaudeCog._validate_request_configuration(params)
-
-        assert error is not None
-        assert "Advisor is not supported for `claude-sonnet-4-5`" in error
+        assert "Advisor is not supported for `claude-opus-4-5`" in error
 
     def test_validate_request_configuration_accepts_every_documented_advisor_pair(self):
         from discord_claude.cogs.claude.cog import ClaudeCog
